@@ -1,10 +1,10 @@
 let items = [
-	"Ğ¡Ğ´ĞµĞ»Ğ°Ñ‚ÑŒ Ğ¿Ñ€Ğ¾ĞµĞºÑ‚Ğ½ÑƒÑ Ñ€Ğ°Ğ±Ğ¾Ñ‚Ñƒ",
-	"ĞŸĞ¾Ğ»Ğ¸Ñ‚ÑŒ Ñ†Ğ²ĞµÑ‚Ñ‹",
-	"ĞŸÑ€Ğ¾Ğ¹Ñ‚Ğ¸ Ñ‚ÑƒÑ‚Ğ¾Ñ€Ğ¸Ğ°Ğ» Ğ¿Ğ¾ Ğ ĞµĞ°ĞºÑ‚Ñƒ",
-	"Ğ¡Ğ´ĞµĞ»Ğ°Ñ‚ÑŒ Ñ„Ñ€Ğ¾Ğ½Ñ‚ Ğ´Ğ»Ñ ÑĞ²Ğ¾ĞµĞ³Ğ¾ Ğ¿Ñ€Ğ¾ĞµĞºÑ‚Ğ°",
-	"ĞŸÑ€Ğ¾Ğ³ÑƒĞ»ÑÑ‚ÑŒÑÑ Ğ¿Ğ¾ ÑƒĞ»Ğ¸Ñ†Ğµ Ğ² ÑĞ¾Ğ»Ğ½ĞµÑ‡Ğ½Ñ‹Ğ¹ Ğ´ĞµĞ½ÑŒ",
-	"ĞŸĞ¾Ğ¼Ñ‹Ñ‚ÑŒ Ğ¿Ğ¾ÑÑƒĞ´Ñƒ",
+  "Ñäåëàòü ïğîåêòíóş ğàáîòó",
+  "Ïîëèòü öâåòû",
+  "Ïğîéòè òóòîğèàë ïî Ğåàêòó",
+  "Ñäåëàòü ôğîíò äëÿ ñâîåãî ïğîåêòà",
+  "Ïğîãóëÿòüñÿ ïî óëèöå â ñîëíå÷íûé äåíü",
+  "Ïîìûòü ïîñóäó",
 ];
 
 const listElement = document.querySelector(".to-do__list");
@@ -12,24 +12,93 @@ const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 
 function loadTasks() {
+  const savedTasks = localStorage.getItem("tasks");
 
+  if (savedTasks !== null) {
+    return JSON.parse(savedTasks);
+  }
+
+  return items;
+}
+
+function getTasksFromDOM() {
+  const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
+  const tasks = [];
+
+  itemsNamesElements.forEach((textElement) => {
+    tasks.push(textElement.textContent);
+  });
+
+  return tasks;
+}
+
+function saveTasks(tasks) {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
 function createItem(item) {
-	const template = document.getElementById("to-do__item-template");
-	const clone = template.content.querySelector(".to-do__item").cloneNode(true);
+  const template = document.getElementById("to-do__item-template");
+  const clone = template.content.querySelector(".to-do__item").cloneNode(true);
   const textElement = clone.querySelector(".to-do__item-text");
   const deleteButton = clone.querySelector(".to-do__item-button_type_delete");
   const duplicateButton = clone.querySelector(".to-do__item-button_type_duplicate");
   const editButton = clone.querySelector(".to-do__item-button_type_edit");
 
+  textElement.textContent = item;
+
+  deleteButton.addEventListener("click", () => {
+    clone.remove();
+
+    const items = getTasksFromDOM();
+    saveTasks(items);
+  });
+
+  duplicateButton.addEventListener("click", () => {
+    const itemName = textElement.textContent;
+    const newItem = createItem(itemName);
+
+    listElement.prepend(newItem);
+
+    const items = getTasksFromDOM();
+    saveTasks(items);
+  });
+
+  editButton.addEventListener("click", () => {
+    textElement.setAttribute("contenteditable", "true");
+    textElement.focus();
+  });
+
+  textElement.addEventListener("blur", () => {
+    textElement.setAttribute("contenteditable", "false");
+
+    const items = getTasksFromDOM();
+    saveTasks(items);
+  });
+
+  return clone;
 }
 
-function getTasksFromDOM() {
+formElement.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-}
+  const itemName = inputElement.value.trim();
 
-function saveTasks(tasks) {
+  if (itemName === "") {
+    return;
+  }
 
-}
+  const newItem = createItem(itemName);
+  listElement.prepend(newItem);
+
+  items = getTasksFromDOM();
+  saveTasks(items);
+
+  inputElement.value = "";
+});
+
+items = loadTasks();
+
+items.forEach((item) => {
+  listElement.append(createItem(item));
+});
 
